@@ -231,9 +231,9 @@ stau adopt git ~/.gitconfig --template       # Adopt as a template
 
 Shows all packages in your dotfiles directory and their installation status. Each package is one row: a short state token and, only when it adds information, a note column.
 
-The state is `ok` (every file linked), `partial` (some files linked), `missing` (no files linked), `conflict` (a target path is occupied by something stau did not create), `error` (a `*.tmpl` file in the package does not render), or `hook` (no files to link, only setup/teardown hooks). Because stau does not record hook runs, `hook` describes the package's shape rather than an observed installation.
+The state is `ok` (every file linked), `partial` (some files linked), `missing` (no files linked), `conflict` (a target path is occupied by something stau did not create), `error` (a `*.tmpl` file in the package does not render), or `hook` (no files to link, only setup/teardown hooks). `hook` describes the package's shape rather than an observed installation; whether the hook's last successful run still matches its current bytes is reported separately as [setup hook freshness](#setup-hook-freshness).
 
-Notes report link counts for anything that is not `ok`, the hooks of a `hook` package, the number of `drift` files (rendered targets edited since their template), and any broken links — stale symlinks left behind by files removed from the package. `--long` adds the link count and hooks to every row. A summary line tallies the states, any broken links, and any packages that failed to render.
+Notes report link counts for anything that is not `ok`, the hooks of a `hook` package, the number of `drift` files (rendered targets edited since their template), any broken links — stale symlinks left behind by files removed from the package — and the setup hook freshness of a package that has a `setup.sh`: `setup changed` (the hook differs from the one that last ran successfully) and `setup unknown` (no recorded baseline) are shown on every row, while `setup current` is shown only with `--long`. A summary line tallies the states, any broken links, and any packages that failed to render.
 
 ```bash
 stau list                           # List all packages
@@ -267,7 +267,7 @@ Target: /home/user
 
 ### `stau status <package...>` (alias: `s`)
 
-Shows detailed status for one or more packages, including each file's state: `[installed]`, `[not installed]`, `[conflict]`, `[restored]`, `[BROKEN]`, `[drift]`, or `[error]`. `[restored]` is a regular file whose contents equal the package source, which is what `uninstall` leaves behind. For a rendered `*.tmpl` target, `[installed]` means its bytes match the template's render, `[drift]` means they differ, and `[error]` means the template itself does not render. `--json` prints a machine-readable envelope for the named packages (or every package when none are named). An unreadable target file is reported as `[conflict]` rather than failing the whole report. The package-level `state` is `installed`, `partial`, `not_installed`, `conflict`, or `hook_only` — a package with no files to link, only hooks, whose installation is not represented by symlinks.
+Shows detailed status for one or more packages, including each file's state: `[installed]`, `[not installed]`, `[conflict]`, `[restored]`, `[BROKEN]`, `[drift]`, or `[error]`. `[restored]` is a regular file whose contents equal the package source, which is what `uninstall` leaves behind. For a rendered `*.tmpl` target, `[installed]` means its bytes match the template's render, `[drift]` means they differ, and `[error]` means the template itself does not render. A package with a `setup.sh` also gets a `Setup freshness:` line — `current`, `changed`, or `unknown`, as described under [setup hook freshness](#setup-hook-freshness) — reported separately from the link states. `--json` prints a machine-readable envelope for the named packages (or every package when none are named). An unreadable target file is reported as `[conflict]` rather than failing the whole report. The package-level `state` is `installed`, `partial`, `not_installed`, `conflict`, or `hook_only` — a package with no files to link, only hooks, whose installation is not represented by symlinks.
 
 ```bash
 stau status ghostty                     # Show detailed status
@@ -285,6 +285,7 @@ Status for package 'ghostty':
   Package directory: /home/user/dotfiles/ghostty
   Target directory:  /home/user
   Setup script:      /home/user/dotfiles/ghostty/setup.sh (exists)
+  Setup freshness:   current
   Teardown script:   (none)
 
 Files (1 total):
@@ -382,6 +383,25 @@ Each package can have optional automation scripts:
 
 - **`setup.sh`**: Runs during `stau install` for initial setup (install dependencies, clone repos, etc.)
 - **`teardown.sh`**: Runs during `stau uninstall` for cleanup
+
+### Setup hook freshness
+
+Each time a `setup.sh` actually runs successfully — through `install` or `restow` — stau records a content fingerprint of the hook it executed, and `status` and `list` report how the hook on disk compares with that last successful run:
+
+| Value              | Meaning                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `current`          | A baseline exists and equals the current `setup.sh` bytes.                                   |
+| `changed`          | A baseline exists but `setup.sh` has changed since the last successful run.                  |
+| `unknown`          | A `setup.sh` exists but no usable baseline is recorded — an older installation, a skipped, failed, or timed-out run, or unreadable state. |
+| `not_applicable`   | The package has no `setup.sh` (shown in the `status --json` envelope as `setup_freshness`). |
+
+Freshness is independent of link health: editing linked config never marks the hook stale, and the package-level `state` (`installed`, `hook_only`, ...) never changes because of it. `status` and `list` are read-only — they never run the hook and never create state; an installation from before freshness tracking existed simply reports `unknown`.
+
+The fingerprint is stored machine-local at `$XDG_STATE_HOME/stau/setup-freshness.toml` (falling back to `~/.local/state/stau/`), keyed by the canonical package directory and canonical target directory, so two package sources or two targets never share a baseline. Accepted package spellings such as `vim` and `vim/` therefore share one identity. Paths are serialized as hexadecimal Linux path bytes, so distinct non-UTF-8 paths cannot collide. Only the fingerprint (a FNV-1a-64 hash of the hook's bytes) and the identity metadata are stored — never hook content, environment values, or credentials. The dotfiles repository itself is never written to.
+
+Failure policy: a dry run, `--no-setup`, a setup that stau cannot execute, a failed setup, and a timeout never establish or erase a baseline — a useful older baseline survives. Recording requires a readable pre-run observation; post-run bytes alone are never enough. If the hook cannot be recorded after a successful run (unwritable or corrupt state, a hook that changed or was replaced while it ran, or a package/target identity that changed), stau warns on stderr, keeps the previous state, and the command's exit code is unchanged. Corrupt or unreadable state reports `unknown`, never `current`; a later successful run does not overwrite a corrupt state file.
+
+Limits, inherent to executing a hook by path: only `setup.sh` itself is fingerprinted — helpers it sources, external dependencies, the environment, and application config it loads are not detected. Before spawning, stau reads the hook and captures its file metadata plus the canonical package and target identities. After success, it records only when the bytes and metadata still match and both identities are unchanged. These are conservative observations, not an exact snapshot of the bytes the kernel executed: the path can change between observation and spawn, and a change hidden from both observations (including sufficiently restored metadata) cannot be detected. Concurrent stau processes recording at the same time are last-writer wins; the file is written atomically, so it is never observed half-written.
 
 ### Environment Variables Available to Scripts
 
@@ -542,7 +562,7 @@ The `profiles` directory itself is never treated as a package by `--all`, `list`
 
 Three commands produce stable machine-readable output:
 
-- `stau status --json [<package>...]` prints one JSON object with `stau_dir`, `target`, and a `packages` array of per-package state, counts, and files. Counts include `drift` (rendered files whose bytes differ from their template) and `error` (templates that no longer render).
+- `stau status --json [<package>...]` prints one JSON object with `stau_dir`, `target`, and a `packages` array of per-package state, counts, and files. Counts include `drift` (rendered files whose bytes differ from their template) and `error` (templates that no longer render). Each package also carries `setup_freshness`: `current`, `changed`, `unknown`, or `not_applicable` (see [setup hook freshness](#setup-hook-freshness)).
 - `stau verify [--json] <package>...` prints per-file mismatches; with `--json` it prints `{"ok": bool, "packages": [...]}` and exits 5 on any mismatch.
 - `stau install|uninstall|restow --json` print a summary object on stdout, also when some packages failed (the command still exits 1). Each package entry carries `name` and `ok`; an `install` entry also carries `rendered_refreshed` (the number of drifted rendered targets refreshed, `0` when none); on failure it also carries `error`, `exit_code` and `error_kind`, and a teardown script that failed while the uninstall carried on is marked `teardown_failed: true`.
 

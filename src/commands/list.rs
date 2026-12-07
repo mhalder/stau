@@ -1,5 +1,6 @@
 use crate::config::Config;
 use crate::error::Result;
+use crate::freshness::{self, Entries, SetupFreshness};
 use crate::package;
 use crate::template;
 use std::collections::HashSet;
@@ -21,6 +22,7 @@ pub fn list_packages(
 ) -> Result<()> {
     let target_dir = config.get_target(target);
     let packages = package::list_packages(&config.stau_dir)?;
+    let entries = freshness::load();
 
     if packages.is_empty() {
         println!("No packages found in {}", config.stau_dir.display());
@@ -32,7 +34,8 @@ pub fn list_packages(
         .map(|pkg| {
             (
                 pkg.as_str(),
-                PackageStatus::collect(config, pkg, &target_dir, data).map_err(|e| e.to_string()),
+                PackageStatus::collect(config, pkg, &target_dir, data, &entries)
+                    .map_err(|e| e.to_string()),
             )
         })
         .collect();
@@ -88,6 +91,7 @@ struct PackageStatus {
     drift: usize,
     has_setup: bool,
     has_teardown: bool,
+    setup_freshness: SetupFreshness,
 }
 
 impl PackageStatus {
@@ -96,6 +100,7 @@ impl PackageStatus {
         pkg: &str,
         target_dir: &Path,
         data: &serde_json::Value,
+        entries: &Entries,
     ) -> Result<Self> {
         let package_dir = config.get_package_dir(pkg);
         let mut mappings = package::discover_package_files(&package_dir, target_dir)?;
@@ -131,6 +136,7 @@ impl PackageStatus {
 
         let has_setup = config.get_setup_script(pkg).is_some();
         let has_teardown = config.get_teardown_script(pkg).is_some();
+        let setup_freshness = freshness::freshness(config, pkg, target_dir, entries);
         let total = mappings.len();
 
         // Mirrors the package state in `status`; `hook` is a package shape, not
@@ -155,6 +161,7 @@ impl PackageStatus {
             drift,
             has_setup,
             has_teardown,
+            setup_freshness,
         })
     }
 
@@ -188,6 +195,19 @@ impl PackageStatus {
 
         if self.broken > 0 {
             parts.push(format!("{} broken", self.broken));
+        }
+
+        // Freshness is worth a note whenever it is actionable — the hook on
+        // disk no longer matches the one that last ran, or no baseline is
+        // recorded — and `current` is shown only on request, mirroring how
+        // hook availability is gated on `--long`.
+        if self.has_setup {
+            match self.setup_freshness {
+                SetupFreshness::Changed => parts.push("setup changed".to_string()),
+                SetupFreshness::Unknown => parts.push("setup unknown".to_string()),
+                SetupFreshness::Current if long => parts.push("setup current".to_string()),
+                _ => {}
+            }
         }
 
         parts.join(", ")

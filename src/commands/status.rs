@@ -1,5 +1,6 @@
 use crate::config::Config;
 use crate::error::{self, Result};
+use crate::freshness::{self, Entries};
 use crate::package;
 use crate::symlink::{self, MappingKind};
 use crate::template;
@@ -134,6 +135,7 @@ struct StatusPackage {
     name: String,
     state: String,
     setup_script: bool,
+    setup_freshness: String,
     teardown_script: bool,
     counts: StatusCounts,
     files: Vec<StatusFile>,
@@ -156,11 +158,13 @@ pub fn run_status(
     data: &serde_json::Value,
 ) -> Result<()> {
     if json {
-        show_status_json(config, &packages, target, data)
+        let entries = freshness::load();
+        show_status_json(config, &packages, target, data, &entries)
     } else {
+        let entries = freshness::load();
         for package in &packages {
             Config::validate_package_name(package)?;
-            show_status(config, package, target.clone(), data)?;
+            show_status(config, package, target.clone(), data, &entries)?;
         }
         Ok(())
     }
@@ -172,6 +176,7 @@ pub fn show_status(
     package: &str,
     target: Option<PathBuf>,
     data: &serde_json::Value,
+    entries: &Entries,
 ) -> Result<()> {
     let target_dir = config.get_target(target);
     let package_dir = config.get_package_dir(package);
@@ -187,6 +192,10 @@ pub fn show_status(
     // Check for setup/teardown scripts
     if let Some(setup) = config.get_setup_script(package) {
         println!("  Setup script:      {} (exists)", setup.display());
+        println!(
+            "  Setup freshness:   {}",
+            freshness::freshness(config, package, &target_dir, entries).as_str()
+        );
     } else {
         println!("  Setup script:      (none)");
     }
@@ -280,6 +289,7 @@ pub fn show_status_json(
     packages: &[String],
     target: Option<PathBuf>,
     data: &serde_json::Value,
+    entries: &Entries,
 ) -> Result<()> {
     let target_dir = config.get_target(target);
     let names: Vec<String> = if packages.is_empty() {
@@ -293,7 +303,13 @@ pub fn show_status_json(
 
     let mut result = Vec::with_capacity(names.len());
     for name in &names {
-        result.push(collect_package_status(config, name, &target_dir, data)?);
+        result.push(collect_package_status(
+            config,
+            name,
+            &target_dir,
+            data,
+            entries,
+        )?);
     }
 
     let envelope = StatusEnvelope {
@@ -315,6 +331,7 @@ fn collect_package_status(
     package: &str,
     target_dir: &Path,
     data: &serde_json::Value,
+    entries: &Entries,
 ) -> Result<StatusPackage> {
     let package_dir = config.get_package_dir(package);
 
@@ -369,6 +386,7 @@ fn collect_package_status(
 
     let total = mappings.len();
     let setup_script = config.get_setup_script(package).is_some();
+    let setup_freshness = freshness::freshness(config, package, target_dir, entries);
     let teardown_script = config.get_teardown_script(package).is_some();
     let state = if counts.conflict > 0 {
         "conflict"
@@ -389,6 +407,7 @@ fn collect_package_status(
         name: package.to_string(),
         state: state.to_string(),
         setup_script,
+        setup_freshness: setup_freshness.as_str().to_string(),
         teardown_script,
         counts,
         files,

@@ -5,6 +5,7 @@ mod cli;
 mod commands;
 mod config;
 mod error;
+mod freshness;
 mod fsutil;
 mod options;
 mod package;
