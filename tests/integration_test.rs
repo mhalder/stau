@@ -108,6 +108,7 @@ fn test_install_with_setup_script() {
     // Install with setup script
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim"])
         .output()
@@ -142,6 +143,7 @@ fn test_install_setup_only_package() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "betterwright"])
         .output()
@@ -179,6 +181,7 @@ fn test_install_no_setup_flag() {
     // Install with --no-setup
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim", "--no-setup"])
         .output()
@@ -939,6 +942,7 @@ fn test_restow_runs_setup_by_default() {
     // Install first (without setup)
     let _ = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim", "--no-setup"])
         .output()
@@ -947,6 +951,7 @@ fn test_restow_runs_setup_by_default() {
     // Restow (setup runs by default now)
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["restow", "vim"])
         .output()
@@ -983,6 +988,7 @@ fn test_restow_no_setup_flag() {
     // Install first (without setup)
     let _ = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim", "--no-setup"])
         .output()
@@ -991,6 +997,7 @@ fn test_restow_no_setup_flag() {
     // Restow with --no-setup
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["restow", "vim", "--no-setup"])
         .output()
@@ -1164,6 +1171,7 @@ fn test_install_with_setup_script_failure() {
     // Install should fail
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim"])
         .output()
@@ -1679,6 +1687,7 @@ fn test_install_all_with_no_setup() {
     // Install --all with --no-setup
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "--all", "--no-setup"])
         .output()
@@ -2414,6 +2423,7 @@ fn test_setup_script_can_read_stdin() {
 
     let mut child = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "pkg"])
         .stdin(Stdio::piped())
@@ -2451,6 +2461,7 @@ fn test_dry_run_reports_scripts_without_verbose() {
     for (command, script) in [("install", "setup.sh"), ("uninstall", "teardown.sh")] {
         let output = Command::new(stau_binary())
             .env("STAU_DIR", &stau_dir)
+            .env("XDG_STATE_HOME", temp_dir.path().join("state"))
             .env("STAU_TARGET", &target_dir)
             .args([command, "vim", "--dry-run"])
             .output()
@@ -2480,6 +2491,7 @@ fn test_setup_script_with_missing_target_names_the_directory() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .args([
             "install",
             "pkg",
@@ -2649,6 +2661,7 @@ fn test_install_multiple_packages_in_given_order() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "mike", "zebra", "alpha"])
         .output()
@@ -2680,6 +2693,7 @@ fn test_install_all_is_alphabetical() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "--all"])
         .output()
@@ -2719,6 +2733,7 @@ fn test_install_profile_preserves_order() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "--profile", "headless"])
         .output()
@@ -2774,6 +2789,7 @@ fn test_status_json() {
 
     let _ = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "vim"])
         .output()
@@ -2781,6 +2797,7 @@ fn test_status_json() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["status", "--json", "vim"])
         .output()
@@ -2860,6 +2877,7 @@ fn test_status_json_hook_only_package() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["status", "--json", "hookonly"])
         .output()
@@ -2892,6 +2910,7 @@ fn test_list_hook_only_package() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["list"])
         .output()
@@ -3105,6 +3124,7 @@ fn test_non_interactive_script_stdin_is_null() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "pkg", "--non-interactive"])
         .output()
@@ -3129,6 +3149,7 @@ fn test_script_timeout() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "pkg", "--script-timeout", "100ms"])
         .output()
@@ -3157,6 +3178,7 @@ fn test_set_env_passed_to_script() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "pkg", "--set", "MY_VAR=hello"])
         .output()
@@ -3274,6 +3296,7 @@ fn test_install_json_stdout_pure_with_printing_hook() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "noisy", "--json"])
         .output()
@@ -3478,6 +3501,7 @@ fn test_install_duplicate_package_runs_hook_once() {
 
     let output = Command::new(stau_binary())
         .env("STAU_DIR", &stau_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
         .env("STAU_TARGET", &target_dir)
         .args(["install", "hookonly", "hookonly"])
         .output()
@@ -4513,4 +4537,1014 @@ fn test_uninstall_removes_unreadable_render_target() {
     let output = run(&["uninstall", "pkg"]);
     assert!(output.status.success(), "uninstall: {output:?}");
     assert!(!target.exists(), "unreadable target must still be removed");
+}
+
+// ---------------------------------------------------------------------------
+// Setup hook freshness
+// ---------------------------------------------------------------------------
+
+/// Runs `stau` against `stau_dir`/`target_dir` with an isolated XDG state home
+/// under `temp_dir`, so freshness state can be inspected and never leaks.
+fn stau_freshness_in(
+    temp_dir: &TempDir,
+    stau_dir: &std::path::Path,
+    target_dir: &std::path::Path,
+    args: &[&str],
+) -> std::process::Output {
+    Command::new(stau_binary())
+        .env("STAU_DIR", stau_dir)
+        .env("STAU_TARGET", target_dir)
+        .env("XDG_STATE_HOME", temp_dir.path().join("state"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+/// The path of the freshness state file for the isolated state home.
+fn freshness_state_path(temp_dir: &TempDir) -> PathBuf {
+    temp_dir
+        .path()
+        .join("state")
+        .join("stau")
+        .join("setup-freshness.toml")
+}
+
+/// Reads `setup_freshness` of the first package from a `status --json` run.
+fn setup_freshness_of(
+    temp_dir: &TempDir,
+    stau_dir: &std::path::Path,
+    target_dir: &std::path::Path,
+    package: &str,
+) -> String {
+    let output = stau_freshness_in(
+        temp_dir,
+        stau_dir,
+        target_dir,
+        &["status", "--json", package],
+    );
+    assert!(output.status.success(), "status --json failed: {output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let value: serde_json::Value = serde_json::from_str(&stdout).expect("valid JSON");
+    let package = &value["packages"][0];
+    let field = package
+        .get("setup_freshness")
+        .unwrap_or_else(|| panic!("status JSON is missing setup_freshness: {value}"));
+    field
+        .as_str()
+        .unwrap_or_else(|| panic!("setup_freshness is not a string: {field}"))
+        .to_string()
+}
+
+#[test]
+fn test_setup_freshness_unknown_without_baseline() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    // Reproduce an installation from before freshness tracking existed: the
+    // link is already installed, but there is no machine-local baseline.
+    std::os::unix::fs::symlink(stau_dir.join("vim/.vimrc"), target_dir.join(".vimrc")).unwrap();
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["status", "--json", "vim"],
+    );
+    assert!(output.status.success(), "status failed: {output:?}");
+    let value: serde_json::Value =
+        serde_json::from_str(&String::from_utf8_lossy(&output.stdout)).expect("valid JSON");
+    assert_eq!(value["packages"][0]["state"], "installed");
+    assert_eq!(value["packages"][0]["setup_freshness"], "unknown");
+    // Reading status must not have created any state.
+    assert!(!freshness_state_path(&temp_dir).exists());
+}
+
+#[test]
+fn test_setup_freshness_current_changed_and_back() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let setup_script = pkg_dir.join("setup.sh");
+    create_script(&setup_script, "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+
+    // The human report carries the same value.
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let line = stdout
+        .lines()
+        .find(|line| line.contains("Setup freshness:"))
+        .unwrap_or_else(|| panic!("status is missing the Setup freshness line: {stdout}"));
+    assert!(line.contains("current"), "freshness line: {line}");
+
+    // Editing setup.sh changes the fingerprint: the hook is stale now.
+    create_script(&setup_script, "#!/bin/bash\necho edited\n");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "changed"
+    );
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let line = stdout
+        .lines()
+        .find(|line| line.contains("Setup freshness:"))
+        .expect("Setup freshness line");
+    assert!(line.contains("changed"), "freshness line: {line}");
+
+    // Re-running the hook makes it current again.
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "reinstall failed: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+}
+
+#[test]
+fn test_setup_freshness_not_applicable_without_hook() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "not_applicable"
+    );
+
+    // Without a setup hook the human report says nothing about freshness.
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        !stdout.contains("Setup freshness:"),
+        "no freshness line expected: {stdout}"
+    );
+}
+
+#[test]
+fn test_setup_freshness_isolated_per_target() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_a = temp_dir.path().join("home-a");
+    let target_b = temp_dir.path().join("home-b");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_a).unwrap();
+    fs::create_dir(&target_b).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_a, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    // The baseline is scoped to the target it ran against.
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_a, "vim"),
+        "current"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_b, "vim"),
+        "unknown"
+    );
+}
+
+#[test]
+fn test_setup_freshness_isolated_per_repository() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir_a = temp_dir.path().join("dotfiles-a");
+    let stau_dir_b = temp_dir.path().join("dotfiles-b");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir_a).unwrap();
+    fs::create_dir(&stau_dir_b).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    for stau_dir in [&stau_dir_a, &stau_dir_b] {
+        let pkg_dir = stau_dir.join("vim");
+        fs::create_dir_all(&pkg_dir).unwrap();
+        create_test_package(stau_dir, "vim", &[".vimrc"]);
+        create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+    }
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir_a, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    // Same package name, same target, different repository: no shared baseline.
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir_a, &target_dir, "vim"),
+        "current"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir_b, &target_dir, "vim"),
+        "unknown"
+    );
+}
+
+#[test]
+fn test_setup_freshness_ignores_config_only_changes() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    // Editing linked config never re-runs the hook and must not mark it stale.
+    fs::write(stau_dir.join("vim/.vimrc"), "changed config\n").unwrap();
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+}
+
+#[test]
+fn test_setup_freshness_preserves_baseline_on_failed_setup() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let setup_script = pkg_dir.join("setup.sh");
+    let original = "#!/bin/bash\ntrue\n";
+    create_script(&setup_script, original);
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+
+    // A failing setup run must not establish a baseline or erase the old one.
+    create_script(&setup_script, "#!/bin/bash\nexit 1\n");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert_eq!(output.status.code(), Some(4), "failed setup: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "changed",
+        "the old baseline must survive, reported against the new bytes"
+    );
+
+    // Restoring the exact executed bytes makes the old baseline current again.
+    create_script(&setup_script, original);
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+}
+
+#[test]
+fn test_setup_freshness_preserves_baseline_on_timeout() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let setup_script = pkg_dir.join("setup.sh");
+    create_script(&setup_script, "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    // A timed-out setup never establishes a baseline.
+    create_script(&setup_script, "#!/bin/bash\nsleep 30\n");
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["install", "vim", "--script-timeout", "200ms"],
+    );
+    assert_eq!(output.status.code(), Some(4), "timed-out setup: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "changed"
+    );
+}
+
+#[test]
+fn test_setup_freshness_dry_run_does_not_record() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["install", "--dry-run", "vim"],
+    );
+    assert!(output.status.success(), "dry-run install: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown",
+        "a dry run must not record a baseline"
+    );
+}
+
+#[test]
+fn test_setup_freshness_no_setup_does_not_record() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["install", "--no-setup", "vim"],
+    );
+    assert!(output.status.success(), "install --no-setup: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown",
+        "a skipped setup must not record a baseline"
+    );
+}
+
+#[test]
+fn test_setup_freshness_nonexecutable_setup_does_not_record() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let setup_script = pkg_dir.join("setup.sh");
+    create_script(&setup_script, "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    // A setup that stau cannot execute never runs, so it never records.
+    fs::set_permissions(&setup_script, fs::Permissions::from_mode(0o644)).unwrap();
+    fs::write(&setup_script, "#!/bin/bash\necho edited\n").unwrap();
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert_eq!(
+        output.status.code(),
+        Some(3),
+        "nonexecutable setup: {output:?}"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "changed",
+        "the skipped run must leave the old baseline in place"
+    );
+}
+
+#[test]
+fn test_setup_freshness_self_modifying_hook_records_nothing() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let setup_script = pkg_dir.join("setup.sh");
+    // The hook rewrites itself while it runs: the bytes it executed and the
+    // bytes on disk afterwards differ, so no baseline may be recorded.
+    create_script(
+        &setup_script,
+        "#!/bin/bash\necho '# touched' >> \"$0\"\ntrue\n",
+    );
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("freshness"),
+        "a warning is expected when the hook changes during the run: {stderr}"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown"
+    );
+}
+
+#[test]
+fn test_status_and_list_never_create_state() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    let marker = target_dir.join("hook-ran");
+    create_script(
+        &pkg_dir.join("setup.sh"),
+        &format!("#!/bin/bash\ntouch {}\n", marker.display()),
+    );
+
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["status", "--json", "vim"],
+    );
+    assert!(output.status.success(), "status: {output:?}");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    assert!(output.status.success(), "status: {output:?}");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["list"]);
+    assert!(output.status.success(), "list: {output:?}");
+
+    assert!(
+        !temp_dir.path().join("state").exists(),
+        "read-only commands must never create state"
+    );
+    assert!(!marker.exists(), "read-only commands executed setup.sh");
+}
+
+#[test]
+fn test_setup_freshness_corrupt_state_reports_unknown() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+
+    let state_path = freshness_state_path(&temp_dir);
+    let corrupt = "not [ valid toml";
+    fs::write(&state_path, corrupt).unwrap();
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["status", "--json", "vim"],
+    );
+    assert!(
+        output.status.success(),
+        "corrupt state must not fail status: {output:?}"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("freshness"), "warning expected: {stderr}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let value: serde_json::Value = serde_json::from_str(&stdout).expect("valid JSON");
+    assert_eq!(
+        value["packages"][0]["setup_freshness"], "unknown",
+        "corrupt state must never report current"
+    );
+
+    // Successful bookkeeping cannot repair a corrupt file by discarding the
+    // old baselines. It warns, preserves the bytes, and leaves status unknown.
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(fs::read_to_string(&state_path).unwrap(), corrupt);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("previous setup freshness baseline"),
+        "preservation warning expected: {stderr}"
+    );
+}
+
+#[test]
+fn test_setup_freshness_unwritable_state_warns_but_install_succeeds() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    // Make the state directory unwritable before the install records anything.
+    let state_dir = temp_dir.path().join("state").join("stau");
+    fs::create_dir_all(&state_dir).unwrap();
+    fs::set_permissions(&state_dir, fs::Permissions::from_mode(0o555)).unwrap();
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+
+    if fs::write(state_dir.join("probe"), b"x").is_ok() {
+        // Running as root, where permissions are not enforced.
+        let _ = fs::remove_file(state_dir.join("probe"));
+        fs::set_permissions(&state_dir, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(output.status.success(), "install failed: {output:?}");
+        return;
+    }
+
+    assert!(
+        output.status.success(),
+        "a recording failure must not fail the install: {output:?}"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("freshness"), "warning expected: {stderr}");
+
+    fs::set_permissions(&state_dir, fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown"
+    );
+}
+
+#[test]
+fn test_list_reports_setup_freshness() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let row = |args: &[&str]| {
+        let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, args);
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        stdout
+            .lines()
+            .find(|line| line.contains("vim"))
+            .expect("vim row")
+            .to_string()
+    };
+
+    // Unknown is worth showing without --long; current is not.
+    let line = row(&["list"]);
+    assert!(line.contains("setup unknown"), "row: {line}");
+    let line = row(&["list", "--long"]);
+    assert!(line.contains("setup unknown"), "row: {line}");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install: {output:?}");
+    let line = row(&["list"]);
+    assert!(!line.contains("setup current"), "row: {line}");
+    let line = row(&["list", "--long"]);
+    assert!(line.contains("setup current"), "row: {line}");
+
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\necho edited\n");
+    let line = row(&["list"]);
+    assert!(line.contains("setup changed"), "row: {line}");
+}
+
+#[test]
+fn test_restow_refreshes_setup_freshness() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir_all(&pkg_dir).unwrap();
+    create_test_package(&stau_dir, "vim", &[".vimrc"]);
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install: {output:?}");
+
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\necho edited\n");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "changed"
+    );
+
+    // Restow runs the setup hook through the same path as install.
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["restow", "vim"]);
+    assert!(output.status.success(), "restow: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+}
+
+#[test]
+fn test_setup_freshness_hook_only_package_keeps_shape() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("hookonly");
+    fs::create_dir(&pkg_dir).unwrap();
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let freshness = |args: &[&str]| {
+        let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, args);
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let value: serde_json::Value = serde_json::from_str(&stdout).expect("valid JSON");
+        value["packages"][0].clone()
+    };
+
+    // hook_only describes the package shape; freshness is separate from it.
+    let package = freshness(&["status", "--json", "hookonly"]);
+    assert_eq!(package["state"], "hook_only");
+    assert_eq!(package["setup_freshness"], "unknown");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "hookonly"]);
+    assert!(output.status.success(), "install: {output:?}");
+    let package = freshness(&["status", "--json", "hookonly"]);
+    assert_eq!(package["state"], "hook_only", "link health must not change");
+    assert_eq!(package["setup_freshness"], "current");
+}
+
+#[test]
+fn test_setup_freshness_same_bytes_replacement_records_nothing() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    let setup = pkg_dir.join("setup.sh");
+    create_script(
+        &setup,
+        "#!/bin/bash\ncp \"$0\" \"$0.replacement\"\nmv \"$0.replacement\" \"$0\"\n",
+    );
+    let original = fs::read(&setup).unwrap();
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(fs::read(&setup).unwrap(), original);
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown",
+        "identical bytes do not prove that the same file version ran"
+    );
+}
+
+#[test]
+fn test_setup_freshness_requires_a_readable_pre_run_observation() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    let setup = pkg_dir.join("setup.sh");
+    // The kernel runs `/bin/sh interpreter.sh setup.sh`. The custom interpreter
+    // ignores the execute-only input ($1), replaces it with readable bytes, and
+    // exits successfully.
+    let interpreter = temp_dir.path().join("interpreter.sh");
+    fs::write(
+        &interpreter,
+        "chmod 644 \"$1\"\nprintf replacement > \"$1\"\n",
+    )
+    .unwrap();
+    create_script(
+        &setup,
+        &format!("#!/bin/sh {}\nignored\n", interpreter.display()),
+    );
+    fs::set_permissions(&setup, fs::Permissions::from_mode(0o111)).unwrap();
+    assert!(
+        fs::read(&setup).is_err(),
+        "this regression requires an execute-only hook"
+    );
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(fs::read_to_string(&setup).unwrap(), "replacement");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown",
+        "post-run bytes alone must never establish a baseline"
+    );
+}
+
+#[test]
+fn test_setup_freshness_rejects_target_identity_changed_by_hook() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let home_a = temp_dir.path().join("home-a");
+    let home_b = temp_dir.path().join("home-b");
+    let active = temp_dir.path().join("active");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&home_a).unwrap();
+    fs::create_dir(&home_b).unwrap();
+    std::os::unix::fs::symlink(&home_a, &active).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    create_script(
+        &pkg_dir.join("setup.sh"),
+        &format!(
+            "#!/bin/bash\nrm {}\nln -s {} {}\n",
+            active.display(),
+            home_b.display(),
+            active.display()
+        ),
+    );
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &active, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(fs::canonicalize(&active).unwrap(), home_b);
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &active, "vim"),
+        "unknown",
+        "a run against home-a must not credit home-b"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &home_a, "vim"),
+        "unknown"
+    );
+}
+
+#[test]
+fn test_setup_freshness_rejects_package_identity_changed_by_hook() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    let source_a = temp_dir.path().join("source-a");
+    let source_b = temp_dir.path().join("source-b");
+    let package_link = stau_dir.join("vim");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+    fs::create_dir(&source_a).unwrap();
+    fs::create_dir(&source_b).unwrap();
+    std::os::unix::fs::symlink(&source_a, &package_link).unwrap();
+
+    let script = format!(
+        "#!/bin/bash\nrm {}\nln -s {} {}\n",
+        package_link.display(),
+        source_b.display(),
+        package_link.display()
+    );
+    create_script(&source_a.join("setup.sh"), &script);
+    create_script(&source_b.join("setup.sh"), &script);
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(fs::canonicalize(&package_link).unwrap(), source_b);
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "unknown",
+        "a run from source-a must not credit source-b"
+    );
+}
+
+#[test]
+fn test_setup_freshness_package_spelling_shares_one_identity() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim/"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim/"),
+        "current"
+    );
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["list", "--long"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let row = stdout.lines().find(|line| line.contains("vim")).unwrap();
+    assert!(row.contains("setup current"), "list row: {row}");
+}
+
+#[test]
+fn test_setup_freshness_non_utf8_targets_do_not_share_baselines() {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_fe = temp_dir
+        .path()
+        .join(PathBuf::from(OsString::from_vec(b"home-\xfe".to_vec())));
+    let target_ff = temp_dir
+        .path()
+        .join(PathBuf::from(OsString::from_vec(b"home-\xff".to_vec())));
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_fe).unwrap();
+    fs::create_dir(&target_ff).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    let setup = pkg_dir.join("setup.sh");
+    create_script(&setup, "#!/bin/bash\n# first\ntrue\n");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_fe, &["install", "vim"]);
+    assert!(output.status.success(), "first install failed: {output:?}");
+
+    create_script(&setup, "#!/bin/bash\n# second\ntrue\n");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_ff, &["install", "vim"]);
+    assert!(output.status.success(), "second install failed: {output:?}");
+
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_fe, "vim"),
+        "changed",
+        "home-ff's successful run must not be credited to home-fe"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_ff, "vim"),
+        "current"
+    );
+}
+
+#[test]
+fn test_setup_freshness_malformed_fingerprint_is_corrupt_state() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+
+    let state_path = freshness_state_path(&temp_dir);
+    let mut contents = fs::read_to_string(&state_path).unwrap();
+    let prefix = "fingerprint = \"";
+    let start = contents.find(prefix).expect("fingerprint field") + prefix.len();
+    let len = contents[start..].find('"').expect("fingerprint value");
+    contents.replace_range(start..start + len, "deadbeef");
+    fs::write(&state_path, contents).unwrap();
+
+    let output = stau_freshness_in(
+        &temp_dir,
+        &stau_dir,
+        &target_dir,
+        &["status", "--json", "vim"],
+    );
+    assert!(output.status.success(), "status failed: {output:?}");
+    let value: serde_json::Value =
+        serde_json::from_str(&String::from_utf8_lossy(&output.stdout)).expect("valid JSON");
+    assert_eq!(value["packages"][0]["setup_freshness"], "unknown");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("fingerprint"),
+        "malformed digest diagnostic expected: {stderr}"
+    );
+}
+
+#[test]
+fn test_setup_freshness_missing_and_unreadable_state_diagnostics() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+    let pkg_dir = stau_dir.join("vim");
+    fs::create_dir(&pkg_dir).unwrap();
+    create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    assert!(output.status.success(), "status failed: {output:?}");
+    assert!(
+        output.stderr.is_empty(),
+        "a missing state file is normal, not a warning: {output:?}"
+    );
+
+    let state_path = freshness_state_path(&temp_dir);
+    fs::create_dir_all(&state_path).unwrap();
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["status", "vim"]);
+    assert!(output.status.success(), "status failed: {output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("cannot read setup freshness state"),
+        "unreadable state diagnostic expected: {stderr}"
+    );
+    assert!(setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim") == "unknown");
+}
+
+#[test]
+fn test_setup_freshness_record_preserves_unreadable_state_and_other_entries() {
+    let temp_dir = TempDir::new().unwrap();
+    let stau_dir = temp_dir.path().join("dotfiles");
+    let target_dir = temp_dir.path().join("home");
+    fs::create_dir(&stau_dir).unwrap();
+    fs::create_dir(&target_dir).unwrap();
+
+    for package in ["vim", "git"] {
+        let pkg_dir = stau_dir.join(package);
+        fs::create_dir(&pkg_dir).unwrap();
+        create_script(&pkg_dir.join("setup.sh"), "#!/bin/bash\ntrue\n");
+        let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", package]);
+        assert!(
+            output.status.success(),
+            "install {package} failed: {output:?}"
+        );
+    }
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current",
+        "recording git must preserve vim's unrelated baseline"
+    );
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "git"),
+        "current"
+    );
+
+    let state_path = freshness_state_path(&temp_dir);
+    let saved = temp_dir.path().join("saved-state");
+    fs::rename(&state_path, &saved).unwrap();
+    fs::create_dir(&state_path).unwrap();
+    let baseline = fs::read_to_string(&saved).unwrap();
+
+    let output = stau_freshness_in(&temp_dir, &stau_dir, &target_dir, &["install", "vim"]);
+    assert!(output.status.success(), "install failed: {output:?}");
+    assert!(state_path.is_dir(), "unreadable state must not be replaced");
+    assert_eq!(fs::read_to_string(&saved).unwrap(), baseline);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("cannot read setup freshness state"),
+        "the read failure must be diagnosed rather than treated as missing state: {stderr}"
+    );
+    assert!(
+        stderr.contains("previous setup freshness baseline"),
+        "preservation warning expected: {stderr}"
+    );
+
+    fs::remove_dir(&state_path).unwrap();
+    fs::rename(&saved, &state_path).unwrap();
+    assert_eq!(
+        setup_freshness_of(&temp_dir, &stau_dir, &target_dir, "vim"),
+        "current"
+    );
 }

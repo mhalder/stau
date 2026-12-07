@@ -3,7 +3,7 @@ use crate::config::Config;
 use crate::error::{self, StauError};
 use crate::options::RunOptions;
 use crate::symlink::MappingKind;
-use crate::{package, script, symlink, template};
+use crate::{freshness, package, script, symlink, template};
 
 /// Installs a package by creating symlinks from the package directory to the target directory.
 ///
@@ -166,6 +166,24 @@ pub fn install_package(
             println!("Found setup script: {}", setup_script.display());
         }
 
+        // Capture the hook and both identities before spawning. A successful
+        // execute-only hook without a readable pre-observation must not record
+        // a baseline from post-run bytes alone.
+        let before = if run.dry_run {
+            None
+        } else {
+            match freshness::observe_execution(config, package, &target_dir, &setup_script) {
+                Ok(observation) => Some(observation),
+                Err(e) => {
+                    eprintln!(
+                        "Warning: cannot observe setup freshness before {} ran: {e}; no setup freshness baseline will be recorded",
+                        setup_script.display()
+                    );
+                    None
+                }
+            }
+        };
+
         if let Err(e) = script::execute_script(
             &setup_script,
             package,
@@ -176,6 +194,10 @@ pub fn install_package(
             &run.script,
         ) {
             return PackageOutcome::install_failed(e, refreshed);
+        }
+
+        if let Some(before) = &before {
+            freshness::record(config, package, &target_dir, &setup_script, before);
         }
 
         if !run.dry_run && !run.json {
